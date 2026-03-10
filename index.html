@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Card News</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .pub-input {
+            display: block !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            opacity: 0 !important;
+            filter: alpha(opacity=0) !important;
+            z-index: -1000 !important;
+            pointer-events: none !important;
+        }
+        .main-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            font-size: 0;
+            line-height: 0;
+            text-align: center;
+            min-height: 500px;
+        }
+        .full-intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 2000;
+            cursor: pointer;
+            background-color: transparent;
+            -webkit-tap-highlight-color: transparent;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility 0.7s;
+            transform: scale(1);
+        }
+        .full-intro-screen img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: 0;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        #page-intro:checked ~ .full-intro-screen {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+        #page-intro:checked ~ .card-news-system {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .card-news-system {
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+        .pub-wrapper {
+            width: 100%;
+            background-color: #fff;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            position: relative;
+        }
+        .content-area {
+            position: relative;
+            display: block;
+            width: 100%;
+            min-height: 500px;
+        }
+        .pub-page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+            background-color: #fff;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .pub-page img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: 0;
+        }
+        .pg1 { position: relative !important; }
+        .home-link { position: absolute; top: 3.5%; right: 4.8%; width: 14%; height: 8%; z-index: 100; cursor: pointer; border-radius: 50%; }
+        .bg-link { display: block; width: 100%; height: 100%; cursor: pointer; }
+        .menu-grid {
+            position: absolute; top: 22.5%; left: 8.5%; width: 73%; height: 48%;
+            display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 27px; pointer-events: none; z-index: 2;
+        }
+        .menu-item {
+            width: 100%; aspect-ratio: 1 / 1; cursor: pointer; pointer-events: auto;
+            background-image: url('https://kikeun.github.io/aidesign/ai52.png');
+            background-size: 380px auto; background-repeat: no-repeat;
+            border-radius: 30%; position: relative; --tx: 0px; --ty: 0px; --bx: 0px; --by: 0px;
+            background-position: var(--bx) var(--by); transform: translate(var(--tx), var(--ty)) scale(1);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.2s;
+        }
+        .menu-item:hover { transform: translate(var(--tx), var(--ty)) scale(1.15); z-index: 10; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3)); }
+        .menu-item:nth-child(4n+1) { --tx: 0px;    --bx: -32.3px; }
+        .menu-item:nth-child(4n+2) { --tx: -2.1px; --bx: -117.9px; }
+        .menu-item:nth-child(4n+3) { --tx: -4.2px; --bx: -203.5px; }
+        .menu-item:nth-child(4n)   { --tx: -6.3px; --bx: -289.0px; }
+        .menu-item:nth-child(-n+4) { --ty: 0px; --by: -152.0px; }
+        .menu-item:nth-child(n+5):nth-child(-n+8) { --ty: 45.4px; --by: -285.0px; }
+        .menu-item:nth-child(n+9):nth-child(-n+12) { --ty: 90.8px; --by: -418.4px; }
+        .menu-item:nth-child(n+13) { --ty: 135.4px; --by: -549.8px; }
+        .menu-item:nth-child(9)  { --tx: 0.8px; }
+        .menu-item:nth-child(10) { --tx: -1.3px; }
+        .menu-item:nth-child(11) { --tx: -3.4px; }
+        .menu-item:nth-child(12) { --tx: -5.5px; }
+        .menu-item:nth-child(4)  { --ty: -0.8px; }
+        .menu-item:nth-child(8)  { --ty: 44.6px; }
+        .menu-item:nth-child(12) { --ty: 90.0px; }
+        .menu-item:nth-child(16) { --ty: 134.6px; }
+        #page1:checked ~ .card-news-system .pub-wrapper .content-area .pg1,
+        #page2:checked ~ .card-news-system .pub-wrapper .content-area .pg2,
+        #page3:checked ~ .card-news-system .pub-wrapper .content-area .pg3,
+        #page4:checked ~ .card-news-system .pub-wrapper .content-area .pg4,
+        #page5:checked ~ .card-news-system .pub-wrapper .content-area .pg5,
+        #page6:checked ~ .card-news-system .pub-wrapper .content-area .pg6,
+        #page7:checked ~ .card-news-system .pub-wrapper .content-area .pg7,
+        #page8:checked ~ .card-news-system .pub-wrapper .content-area .pg8,
+        #page9:checked ~ .card-news-system .pub-wrapper .content-area .pg9,
+        #page10:checked ~ .card-news-system .pub-wrapper .content-area .pg10,
+        #page11:checked ~ .card-news-system .pub-wrapper .content-area .pg11,
+        #page12:checked ~ .card-news-system .pub-wrapper .content-area .pg12,
+        #page13:checked ~ .card-news-system .pub-wrapper .content-area .pg13,
+        #page14:checked ~ .card-news-system .pub-wrapper .content-area .pg14,
+        #page15:checked ~ .card-news-system .pub-wrapper .content-area .pg15,
+        #page16:checked ~ .card-news-system .pub-wrapper .content-area .pg16,
+        #page17:checked ~ .card-news-system .pub-wrapper .content-area .pg17,
+        #page18:checked ~ .card-news-system .pub-wrapper .content-area .pg18 {
+            opacity: 1; z-index: 10; pointer-events: auto;
+        }
+        .footer-banner {
+            display: block;
+            width: 100%;
+            background-color: #1a1a1a;
+            color: #ffffff !important;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 18px 0;
+            text-align: center;
+            line-height: normal;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .footer-banner span::after { content: '→'; font-size: 12px; margin-left: 8px; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <input type="radio" id="page-intro" name="ai_pub" class="pub-input" checked="checked">
+        <input type="radio" id="page1" name="ai_pub" class="pub-input">
+        <input type="radio" id="page2" name="ai_pub" class="pub-input">
+        <input type="radio" id="page3" name="ai_pub" class="pub-input">
+        <input type="radio" id="page4" name="ai_pub" class="pub-input">
+        <input type="radio" id="page5" name="ai_pub" class="pub-input">
+        <input type="radio" id="page6" name="ai_pub" class="pub-input">
+        <input type="radio" id="page7" name="ai_pub" class="pub-input">
+        <input type="radio" id="page8" name="ai_pub" class="pub-input">
+        <input type="radio" id="page9" name="ai_pub" class="pub-input">
+        <input type="radio" id="page10" name="ai_pub" class="pub-input">
+        <input type="radio" id="page11" name="ai_pub" class="pub-input">
+        <input type="radio" id="page12" name="ai_pub" class="pub-input">
+        <input type="radio" id="page13" name="ai_pub" class="pub-input">
+        <input type="radio" id="page14" name="ai_pub" class="pub-input">
+        <input type="radio" id="page15" name="ai_pub" class="pub-input">
+        <input type="radio" id="page16" name="ai_pub" class="pub-input">
+        <input type="radio" id="page17" name="ai_pub" class="pub-input">
+        <input type="radio" id="page18" name="ai_pub" class="pub-input">
+
+        <label for="page1" class="full-intro-screen">
+            <img alt="인트로 원본 이미지" src="https://kikeun.github.io/aidesign/ai99.png">
+        </label>
+
+        <div class="card-news-system">
+            <div class="pub-wrapper">
+                <div class="content-area">
+                    <label for="page2" class="pub-page pg1">
+                        <img alt="표지" src="https://kikeun.github.io/aidesign/ai51.png">
+                    </label>
+                    <div class="pub-page pg2">
+                        <img alt="메뉴배경" src="https://kikeun.github.io/aidesign/ai52.png">
+                        <label for="page1" class="home-link" title="홈으로"></label>
+                        <div class="menu-grid">
+                            <label for="page3" class="menu-item"></label>
+                            <label for="page4" class="menu-item"></label>
+                            <label for="page5" class="menu-item"></label>
+                            <label for="page6" class="menu-item"></label>
+                            <label for="page7" class="menu-item"></label>
+                            <label for="page8" class="menu-item"></label>
+                            <label for="page9" class="menu-item"></label>
+                            <label for="page10" class="menu-item"></label>
+                            <label for="page11" class="menu-item"></label>
+                            <label for="page12" class="menu-item"></label>
+                            <label for="page13" class="menu-item"></label>
+                            <label for="page14" class="menu-item"></label>
+                            <label for="page15" class="menu-item"></label>
+                            <label for="page16" class="menu-item"></label>
+                            <label for="page17" class="menu-item"></label>
+                            <label for="page18" class="menu-item"></label>
+                        </div>
+                    </div>
+                    <div class="pub-page pg3">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C1" src="https://kikeun.github.io/aidesign/ai53.png"></label>
+                    </div>
+                    <div class="pub-page pg4">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C2" src="https://kikeun.github.io/aidesign/ai54.png"></label>
+                    </div>
+                    <div class="pub-page pg5">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C3" src="https://kikeun.github.io/aidesign/ai55.png"></label>
+                    </div>
+                    <div class="pub-page pg6">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C4" src="https://kikeun.github.io/aidesign/ai56.png"></label>
+                    </div>
+                    <div class="pub-page pg7">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C5" src="https://kikeun.github.io/aidesign/ai57.png"></label>
+                    </div>
+                    <div class="pub-page pg8">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C6" src="https://kikeun.github.io/aidesign/ai58.png"></label>
+                    </div>
+                    <div class="pub-page pg9">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C7" src="https://kikeun.github.io/aidesign/ai59.png"></label>
+                    </div>
+                    <div class="pub-page pg10">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C8" src="https://kikeun.github.io/aidesign/ai60.png"></label>
+                    </div>
+                    <div class="pub-page pg11">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C9" src="https://kikeun.github.io/aidesign/ai61.png"></label>
+                    </div>
+                    <div class="pub-page pg12">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C10" src="https://kikeun.github.io/aidesign/ai62.png"></label>
+                    </div>
+                    <div class="pub-page pg13">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C11" src="https://kikeun.github.io/aidesign/ai63.png"></label>
+                    </div>
+                    <div class="pub-page pg14">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C12" src="https://kikeun.github.io/aidesign/ai64.png"></label>
+                    </div>
+                    <div class="pub-page pg15">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C13" src="https://kikeun.github.io/aidesign/ai65.png"></label>
+                    </div>
+                    <div class="pub-page pg16">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C14" src="https://kikeun.github.io/aidesign/ai66.png"></label>
+                    </div>
+                    <div class="pub-page pg17">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C15" src="https://kikeun.github.io/aidesign/ai67.png"></label>
+                    </div>
+                    <div class="pub-page pg18">
+                        <label for="page1" class="home-link"></label>
+                        <label for="page2" class="bg-link"><img alt="C16" src="https://kikeun.github.io/aidesign/ai68.png"></label>
+                    </div>
+                </div>
+            </div>
+            <a href="https://o365hdec.sharepoint.com/sites/Playground" target="_blank" class="footer-banner">
+                <span>AI디자인랩 PLAYGROUND 보러가기</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
